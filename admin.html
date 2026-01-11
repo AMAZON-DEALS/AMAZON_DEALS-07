@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:Poppins,Segoe UI;
+background:radial-gradient(circle at top,#0f172a,#020617);
+color:white;
+min-height:100vh;
+}
+
+/* LOGIN */
+.login{
+max-width:380px;
+margin:80px auto;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(15px);
+padding:25px;
+border-radius:20px;
+box-shadow:0 15px 50px black;
+}
+
+h2{
+text-align:center;
+background:linear-gradient(90deg,#ff9900,#ffd000);
+-webkit-background-clip:text;
+color:transparent;
+margin-bottom:15px;
+}
+
+input,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+font-size:14px;
+}
+
+input{
+background:#1f2937;
+color:white;
+}
+
+button{
+background:linear-gradient(90deg,#ff9900,#ffd000);
+font-weight:900;
+cursor:pointer;
+}
+
+button:hover{
+box-shadow:0 0 25px #ffd000;
+transform:scale(1.05);
+}
+
+/* PANEL */
+.wrap{
+max-width:520px;
+margin:40px auto;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(15px);
+padding:22px;
+border-radius:20px;
+box-shadow:0 15px 50px rgba(0,0,0,.8);
+display:none;
+}
+
+.preview{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:5px;
+}
+
+.preview img{
+width:65px;
+height:65px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.item{
+background:#020617;
+padding:10px;
+border-radius:12px;
+margin:8px 0;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.del{
+background:#ef4444;
+padding:6px 12px;
+border-radius:8px;
+color:white;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginBox">
+<h2>🔐 Admin Login</h2>
+
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+</div>
+
+<!-- PANEL -->
+<div class="wrap" id="panel">
+
+<h2>⚙️ Admin Panel</h2>
+
+<form id="form">
+
+<input id="title" placeholder="Product title" required>
+
+<input id="discount" type="number"
+placeholder="Discount %" required>
+
+<input id="link" placeholder="Affiliate link" required>
+
+<input type="file" id="images" multiple required>
+
+<div class="preview" id="preview"></div>
+
+<button>Add Product</button>
+
+</form>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+/* LOGIN SYSTEM */
+function login(){
+let e=document.getElementById("email").value;
+let p=document.getElementById("pass").value;
+
+if(e=="noraizraza46@gmail.com" && p=="amazon777"){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("panel").style.display="block";
+}else{
+alert("❌ Wrong email or password");
+}
+}
+
+/* ADMIN SYSTEM */
+let imgArr=[];
+
+images.onchange=()=>{
+imgArr=[];
+preview.innerHTML="";
+[...images.files].forEach(f=>{
+let r=new FileReader();
+r.onload=e=>{
+imgArr.push(e.target.result);
+preview.innerHTML+=`<img src="${e.target.result}">`;
+}
+r.readAsDataURL(f);
+});
+}
+
+form.onsubmit=e=>{
+e.preventDefault();
+
+let deal={
+title:title.value,
+discount:discount.value,
+link:link.value,
+images:imgArr
+};
+
+let all=
+JSON.parse(localStorage.getItem("amazonDeals"))||[];
+
+all.push(deal);
+
+localStorage.setItem(
+"amazonDeals",
+JSON.stringify(all)
+);
+
+alert("✅ Product Added");
+
+form.reset();
+preview.innerHTML="";
+load();
+}
+
+function load(){
+let all=
+JSON.parse(localStorage.getItem("amazonDeals"))||[];
+
+list.innerHTML=
+all.map((d,i)=>`
+<div class="item">
+${d.title}
+<button class="del"
+onclick="del(${i})">
+Delete
+</button>
+</div>
+`).join("");
+}
+
+function del(i){
+let all=
+JSON.parse(localStorage.getItem("amazonDeals"));
+
+all.splice(i,1);
+
+localStorage.setItem(
+"amazonDeals",
+JSON.stringify(all)
+);
+
+load();
+}
+</script>
+
+</body>
+</html>

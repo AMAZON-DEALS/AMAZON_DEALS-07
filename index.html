@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Amazon Deals</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:Poppins,Segoe UI;
+background:radial-gradient(circle at top,#0f172a,#020617);
+color:white;
+min-height:100vh;
+}
+
+/* PREMIUM LOGO */
+.logo{
+text-align:center;
+font-size:34px;
+font-weight:900;
+letter-spacing:2px;
+padding:20px;
+background:linear-gradient(90deg,#ff9900,#ffd000,#ff9900);
+background-size:300%;
+color:black;
+animation:move 4s linear infinite;
+position:relative;
+overflow:hidden;
+}
+
+.logo span{
+color:white;
+text-shadow:0 0 15px #fff,0 0 30px #ff9900;
+}
+
+@keyframes move{
+0%{background-position:0%}
+100%{background-position:300%}
+}
+
+.logo::after{
+content:"";
+position:absolute;
+top:0;
+left:-100%;
+width:60%;
+height:100%;
+background:linear-gradient(120deg,
+transparent,
+rgba(255,255,255,.6),
+transparent);
+animation:shine 3s infinite;
+}
+
+@keyframes shine{
+0%{left:-100%}
+100%{left:120%}
+}
+
+/* TAG */
+.tag{
+text-align:center;
+font-size:14px;
+opacity:.8;
+margin:8px 0 15px;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:25px;
+padding:25px;
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(14px);
+border-radius:20px;
+padding:15px;
+box-shadow:0 15px 40px rgba(0,0,0,.7);
+transition:.4s;
+}
+
+.card:hover{
+transform:translateY(-12px) scale(1.04);
+box-shadow:0 20px 50px rgba(255,153,0,.6);
+}
+
+/* IMAGE */
+.slider{
+height:210px;
+border-radius:15px;
+overflow:hidden;
+margin-bottom:12px;
+}
+
+.slider img{
+width:100%;
+height:100%;
+object-fit:cover;
+animation:zoom 6s infinite alternate;
+}
+
+@keyframes zoom{
+0%{transform:scale(1)}
+100%{transform:scale(1.1)}
+}
+
+.title{
+font-size:16px;
+font-weight:700;
+line-height:1.4;
+}
+
+.badge{
+display:inline-block;
+background:#22c55e;
+color:black;
+padding:5px 14px;
+border-radius:20px;
+font-size:12px;
+font-weight:900;
+margin:10px 0;
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.1)}
+100%{transform:scale(1)}
+}
+
+.btn{
+width:100%;
+padding:12px;
+border:none;
+border-radius:30px;
+background:linear-gradient(90deg,#ff9900,#ffd000);
+font-weight:900;
+cursor:pointer;
+transition:.3s;
+}
+
+.btn:hover{
+transform:scale(1.07);
+box-shadow:0 0 20px #ffd000;
+}
+
+/* FLOAT MENU */
+.fab{
+position:fixed;
+right:18px;
+bottom:90px;
+z-index:9999;
+}
+
+.main-btn{
+background:#25D366;
+color:white;
+padding:14px 20px;
+border-radius:50px;
+font-weight:900;
+cursor:pointer;
+box-shadow:0 0 25px #25D366;
+animation:glow 2s infinite;
+}
+
+@keyframes glow{
+0%{box-shadow:0 0 10px #25D366}
+50%{box-shadow:0 0 35px #25D366}
+100%{box-shadow:0 0 10px #25D366}
+}
+
+.menu{
+margin-bottom:10px;
+display:none;
+flex-direction:column;
+gap:10px;
+}
+
+.menu a{
+background:#1f2937;
+padding:10px 14px;
+border-radius:12px;
+font-size:13px;
+font-weight:700;
+color:white;
+text-decoration:none;
+display:flex;
+align-items:center;
+gap:6px;
+transition:.3s;
+}
+
+.menu a:hover{
+transform:translateX(-5px);
+}
+
+.channel{background:#22c55e}
+.support{background:#25D366}
+.admin{background:#ff9900;color:black}
+
+/* EMPTY */
+.empty{
+grid-column:1/-1;
+text-align:center;
+opacity:.6;
+margin-top:60px;
+}
+</style>
+</head>
+
+<body>
+
+<header class="logo">
+<span>🔥 Amazon</span> Deals
+</header>
+
+<div class="tag">Daily best offers & hot discounts</div>
+
+<div id="deals" class="grid"></div>
+
+<!-- FLOATING MENU -->
+<div class="fab">
+
+<div class="menu" id="menu">
+
+<a class="channel"
+href="https://whatsapp.com/channel/0029Vb7FTkaGOj9gOYmmdx2X"
+target="_blank">
+📢 Join Channel
+</a>
+
+<a class="support"
+href="https://wa.me/923267434983"
+target="_blank">
+💬 WhatsApp Support
+</a>
+
+<a class="admin"
+href="admin.html">
+⚙️ Admin Panel
+</a>
+
+</div>
+
+<div class="main-btn" onclick="toggleMenu()">
+💬 Support
+</div>
+
+</div>
+
+<script>
+let slide=0;
+
+function loadDeals(){
+let deals=JSON.parse(localStorage.getItem("amazonDeals"))||[];
+let box=document.getElementById("deals");
+
+if(deals.length==0){
+box.innerHTML="<div class='empty'>No products yet</div>";
+return;
+}
+
+box.innerHTML=deals.map((d,i)=>`
+<div class="card">
+<div class="slider">
+<img id="img${i}" src="${d.images[0]}">
+</div>
+
+<div class="title">${d.title}</div>
+<div class="badge">${d.discount}% OFF</div>
+
+<button class="btn" onclick="window.open('${d.link}')">
+Buy Now
+</button>
+</div>
+`).join("");
+
+setInterval(()=>{
+deals.forEach((d,i)=>{
+slide=(slide+1)%d.images.length;
+document.getElementById("img"+i).src=d.images[slide];
+});
+},3000);
+}
+
+document.addEventListener("DOMContentLoaded",loadDeals);
+
+function toggleMenu(){
+let m=document.getElementById("menu");
+m.style.display = m.style.display=="flex" ? "none" : "flex";
+}
+</script>
+
+</body>
+</html>
